@@ -1,23 +1,26 @@
 # EDA (Exploratory Data Analysis)
 
-Exploratory data analysis is the process of analyzing and summarizing data to understand its main characteristics and identify patterns, trends, and relationships.
+## Prices are skewed 
+ "The average price (S$X) is higher than the middle price (S$Y), because a small number of very expensive sales pull it up. Prices run from S$140,000 to S$1,818,000. Decision: model the logarithm of price instead of price itself."
+Why the log helps: it squeezes big numbers closer together, so a S$100,000 mistake means the same at the cheap end as at the expensive end. Without it, the model obsesses over the few luxury flats and neglects the ordinary ones.
 
-1. What shape is my target variable, and is it skewed?
-2. Which features actually move the target?
-3. What's wrong with the data (errors, oddities, leakage)?
-4. What decisions does that force me to make?
+## Location matters 
+quote the town ratio and name the cheapest and priciest towns. Add: "I compared middle prices, not averages, because averages get dragged upward by expensive sales." Decision: keep town as a feature.
 
-In the context of HDB data, EDA can help us understand the distribution of resale prices, the relationship between floor area and price, and how these variables vary across different flat types and locations.
+## Prices rose over time 
+ quote the quarterly ratio and mention the faster climb around 2021–22 if you see it. Decision: keep the year as a feature, and when splitting data into "practice" and "test" sets, split by date — not randomly.
 
-Target right-skewed: The resale price of HDB flats is likely to be right-skewed, meaning that there are a few flats with very high prices that pull the mean to the right. This can be visualized using a histogram or boxplot. Making use of log1p transformation can help normalize the distribution and make it easier to analyze.
+## Size matters, but not enough 
+ quote the size-vs-price correlation, the number of distinct floor sizes, and the 2× spread within one size band. Decision: keep both size and flat type, understanding they partly overlap.
 
-Median price by town span ~2x - location is the second most important factor after floor area. We can group the data by town and calculate the median resale price for each town. This can be visualized using a bar chart or boxplot to compare the prices across different towns.
+## Two columns tell the same story 
+ quote the −0.95. Decision: keep remaining lease, drop flat age.
 
-Clear upwards trend in resale prices over time - we can group the data by month or quarter and calculate the median resale price for each time period. This can be visualized using a line chart to show how prices have changed over time.
+## Nothing that gives away the answer 
+ list what's safe (town, flat type, size, floor level, remaining lease, year — all knowable when someone sells) and what's not (anything computed from price). Decision: name the exact six columns your first model will use.
 
-floor area is the strongest predictor of resale price - we can create a scatter plot of floor area versus resale price to visualize the relationship between these two variables. We can also calculate the correlation coefficient to quantify the strength of the relationship.
+## Unusual rows are labelled, not deleted 
+ the 12 jumbo flats, why you believe they're real (spread across towns, sane prices per square metre), and that you kept them with a label.
 
-flat age vs remaining lease - recommended to keep remaining lease as the feature as that is the more direct measure of the flat's true value. 
 
-Leakage dropped price-per-sqm - this feature is derived from resale price and floor area, so it can introduce leakage into the model. We should avoid using this feature in our analysis.
 
