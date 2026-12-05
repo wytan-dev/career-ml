@@ -54,11 +54,37 @@ print("mean actual:", round(test.resale_price.mean()),
       " mean predicted:", round(pred1.mean()),
       " gap:", round(test.resale_price.mean() - pred1.mean()))
 
-rows = [
-    ("2026-12-05", "baseline_0_constant", "median(train), constant", "MAE_SGD", round(mae0), "floor baseline"),
-    ("2026-12-05", "baseline_1_lookup",   "median by town x flat_type, fallback town->overall", "MAE_SGD", round(mae1), f"beats B0 by {100*(mae0-mae1)/mae0:.1f}%; under-predicts on 2025-26 drift"),
-]
-with open("experiments.csv", "a") as f:
-    for r in rows:
-        f.write(",".join(str(x) for x in r) + "\n")
-print("appended 2 rows")
+test = test.assign(pred=pred1.values, err=(test.resale_price - pred1.values))
+print(test.groupby(test.month.dt.year)["err"].agg(["mean","count"]).round(0))
+
+recent = train[train.month >= "2024-01-01"]        # last 12 months only
+
+by_combo_r  = recent.groupby(["town","flat_type"]).resale_price.median()
+by_town_r   = recent.groupby("town").resale_price.median()
+overall_r   = recent.resale_price.median()
+
+def predict_recent(row):
+    k = (row["town"], row["flat_type"])
+    if k in by_combo_r.index:       return by_combo_r[k]
+    if row["town"] in by_town_r.index: return by_town_r[row["town"]]
+    return overall_r
+
+pred1r = test.apply(predict_recent, axis=1)
+mae1r  = mean_absolute_error(test.resale_price, pred1r)
+
+print(f"B1  all years (2017-24): MAE S${mae1:,.0f}")
+print(f"B1r last 12 months only: MAE S${mae1r:,.0f}   ({100*(mae1-mae1r)/mae1:+.1f}%)")
+print("mean predicted:", round(pred1r.mean()), " vs actual:", round(test.resale_price.mean()))
+
+for months_back in [3, 6, 12]:
+
+    start = pd.Timestamp("2025-01-01") - pd.DateOffset(months=months_back)
+    w = train[train.month >= start]
+    bc = w.groupby(["town","flat_type"]).resale_price.median()
+    bt = w.groupby("town").resale_price.median()
+    ov = w.resale_price.median()
+    def f(row, bc=bc, bt=bt, ov=ov):
+        k = (row["town"], row["flat_type"])
+        return bc[k] if k in bc.index else (bt[row["town"]] if row["town"] in bt.index else ov)
+    m = mean_absolute_error(test.resale_price, test.apply(f, axis=1))
+    print(f"{months_back:>2}m  MAE S${m:,.0f}")

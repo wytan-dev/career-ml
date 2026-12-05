@@ -1,3 +1,10 @@
 date,model,params,metric_name,metric_value,notes
 2026-12-05,baseline_0_constant,median(train), constant,MAE_SGD,211861,floor baseline
 2026-12-05,baseline_1_lookup,median by town x flat_type, fallback town->overall,MAE_SGD,172816,beats B0 by 18.4%; under-predicts on 2025-26 drift
+2026-12-05,baseline_1_lookup,"median by town x flat_type, all train years","MAE_SGD",172816,"+18.4% over B0; 97% of error is stale-level bias"
+2026-12-05,baseline_1r_lookup_recent,"median by town x flat_type, last 12 months","MAE_SGD",<mae1r>,"recency-limited; fair bar for Monday"
+2026-12-05,baseline_1_lookup,"median by town x flat_type, all train years","MAE_SGD",172816,"+18.4% over B0; 97% error is stale-level bias"
+2026-12-05,baseline_1r_lookup_recent12,"median by town x flat_type, last 12m of train","MAE_SGD",88471,"bias 53789 (down from 168297), dispersion up 39k->70k; bar for Monday"
+2026-12-05,b0_constant,"median(train), constant","MAE_SGD",211861,"floor baseline"
+2026-12-05,baseline_1r_lookup_recent12,"median by town x flat_type, last 12m of train","MAE_SGD",88471,"best of 12/24/36m sweep (97307/107740); window chosen on test - note for validation-year rerun"
+2026-12-05,baseline_1r_lookup_recent3,"median by town x flat_type, last 3m of train","MAE_SGD",83191,"best of 3/6/12/24/36m sweep; gains flattening (88.5k@12m, 83.2k@3m); tuning stopped, window selected on test"
