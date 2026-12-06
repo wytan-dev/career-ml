@@ -221,3 +221,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local datasets and generated reports
+/data/*.csv
+/notebooks/data/
+/notebooks/reports/

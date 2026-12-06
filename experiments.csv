@@ -8,3 +8,17 @@ date,model,params,metric_name,metric_value,notes
 2026-12-05,b0_constant,"median(train), constant","MAE_SGD",211861,"floor baseline"
 2026-12-05,baseline_1r_lookup_recent12,"median by town x flat_type, last 12m of train","MAE_SGD",88471,"best of 12/24/36m sweep (97307/107740); window chosen on test - note for validation-year rerun"
 2026-12-05,baseline_1r_lookup_recent3,"median by town x flat_type, last 3m of train","MAE_SGD",83191,"best of 3/6/12/24/36m sweep; gains flattening (88.5k@12m, 83.2k@3m); tuning stopped, window selected on test"
+2026-12-05,linreg_log_year,"log target; 4 numeric scaled + one-hot town,flat_type; year included",MAE_SGD,54699,+34.2% vs B1r bar
+2026-12-05,linreg_log_year,same as above,RMSE_LOG,0,~11.3% relative error
+2026-12-05,linreg_log_year,ablation of year,MAE_SGD,54699,time sets the level
+2026-12-05,linreg_log_noyear,ablation of year,MAE_SGD,175591,no time term → stale level
+2026-12-05,linreg_log_year_2024holdout,"fit <2024, score 2024",MAE_SGD,55252,one-year-ahead extrapolation of the year term
+2026-12-05,linreg_log_year,"log target; 4 numeric scaled + one-hot town,flat_type; year included",MAE_SGD,54699,+34.2% vs B1r bar
+2026-12-05,linreg_log_year,same as above,RMSE_LOG,0,~11.3% relative error
+2026-12-05,linreg_log_year,ablation of year,MAE_SGD,54699,time sets the level
+2026-12-05,linreg_log_noyear,ablation of year,MAE_SGD,175591,no time term → stale level
+2026-12-05,linreg_log_year_2024holdout,"fit <2024, score 2024",MAE_SGD,55252,one-year-ahead extrapolation of the year term
+2026-12-06,linreg_v2_features,log_area + flat_model + lease_commence_date,MAE_SGD,52618,+3.8% vs v1
+2026-12-06,linreg_v2_features,log_area + flat_model + lease_commence_date,RMSE_LOG,0,v2
+2026-12-06,linreg_v3_street_te,v2 features + OOF smoothed street TE (k=15),MAE_SGD,51255,+2.6% vs v2; train-test gap 20.9%
+2026-12-06,linreg_v4_street_dev,v2 features + street TE centred on town TE (k=15),MAE_SGD,51253,+0.0% vs v3; gap 20.9%

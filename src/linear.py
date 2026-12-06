@@ -40,7 +40,8 @@ def log_row(date, model_name, params, metric, value, notes):
     if not path.exists() or path.stat().st_size == 0:
         path.write_text("date,model,params,metric_name,metric_value,notes\n")
     with path.open("a", newline="") as f:
-        csv.writer(f).writerow([date, model_name, params, metric, round(value), notes])
+        csv.writer(f).writerow([date, model_name, params, metric,
+                                round(value, 4) if metric == "RMSE_LOG" else round(value), notes])
 
 
 def main():
@@ -118,6 +119,10 @@ def main():
     t["ratio"] = (t["max"] / t["min"]).round(2)
     print("\nwithin-town street spread (price/sqm):")
     print(t[t["count"] >= 4].sort_values("ratio", ascending=False).head(10))
+    
+    print(coefs.filter(like="num__").round(3))
+    print((np.exp(coefs.filter(like="num__")) - 1).round(3))
+
 
 
 if __name__ == "__main__":
