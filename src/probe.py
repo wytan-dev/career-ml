@@ -1,62 +1,41 @@
-"""Throwaway diagnostics — not part of the model pipeline.
-
-Refits v4 so predictions can be decomposed feature by feature.
-"""
+"""Demonstrate collinearity on the real data (throwaway)."""
 import numpy as np
 import pandas as pd
+from sklearn.metrics import mean_absolute_error
 
-from common import load, split, build, score, target_encode_oof
+from common import load, split, build
 
-NUM = ["log_area", "storey_mid", "remaining_lease_years", "year",
-       "lease_commence_date", "street_dev"]
 CAT = ["town", "flat_type", "flat_model"]
+BASE = ["log_area", "storey_mid", "year"]
 
+df = load()
+df["log_area"] = np.log(df["floor_area_sqm"])
+train, test = split(df)
+y = np.log1p(train["resale_price"])
 
-def fit_v4():
-    df = load()
-    df["log_area"] = np.log(df["floor_area_sqm"])
-    train, test = split(df)
+# 1. Does the identity hold?
+ident = train["remaining_lease_years"] + train["lease_commence_date"] - train["year"]
+print("remaining + commence - year:")
+print(ident.describe().round(2))
 
-    y = np.log1p(train["resale_price"])
-    tr_town, te_town, _, _ = target_encode_oof(train, test, "town", y, k=15)
-    tr_street, te_street, _, _ = target_encode_oof(train, test, "street_name", y, k=15)
+# 2. How related are the two lease columns?
+print("\ncorrelation:")
+print(train[["remaining_lease_years", "lease_commence_date", "year"]].corr().round(3))
 
-    train = train.assign(street_dev=tr_street - tr_town)
-    test = test.assign(street_dev=te_street - te_town)
+# 3. Fit WITH both lease columns
+A = build(BASE + ["remaining_lease_years", "lease_commence_date"], CAT)
+A.fit(train[BASE + ["remaining_lease_years", "lease_commence_date"] + CAT], y)
+coefA = pd.Series(A.named_steps["lr"].coef_,
+                  index=A.named_steps["pre"].get_feature_names_out())
+predA = np.expm1(A.predict(test[BASE + ["remaining_lease_years", "lease_commence_date"] + CAT]))
+print(f"\nA) both lease cols : MAE S${mean_absolute_error(test.resale_price, predA):,.0f}")
+print(coefA[["num__remaining_lease_years", "num__lease_commence_date"]].round(3))
 
-    model = build(NUM, CAT)
-    mae, _, pred, _ = score(model, train, test, NUM, CAT)
-    print(f"refit MAE S${mae:,.0f}  (expect 51,253)\n")
-    return model, train, test, pred
-
-
-def decompose(model, test, idx):
-    row = test.loc[[idx]]
-    Z = model.named_steps["pre"].transform(row[NUM + CAT])
-    if hasattr(Z, "toarray"):
-        Z = Z.toarray()                      # sparse -> dense
-    z = np.asarray(Z)[0]
-
-    names = model.named_steps["pre"].get_feature_names_out()
-    coef = model.named_steps["lr"].coef_
-    intercept = model.named_steps["lr"].intercept_
-
-    contrib = pd.Series(coef * z, index=names).sort_values()
-    total = intercept + contrib.sum()
-
-    print(f"--- row {idx}: {row.street_name.iloc[0]} {row.flat_type.iloc[0]} "
-          f"{row.floor_area_sqm.iloc[0]:.0f}sqm  actual S${row.resale_price.iloc[0]:,.0f}")
-    print(f"  intercept S${np.expm1(intercept):,.0f}   prediction S${np.expm1(total):,.0f}")
-    print("  upward:")
-    for k, v in contrib.tail(6).items():
-        print(f"    {k:38s} {v:+.3f}  ({100*(np.exp(v)-1):+.0f}%)")
-    print("  downward:")
-    for k, v in contrib.head(4).items():
-        print(f"    {k:38s} {v:+.3f}  ({100*(np.exp(v)-1):+.0f}%)")
-    print()
-
-
-if __name__ == "__main__":
-    model, train, test, pred = fit_v4()
-    for i in [226363, 227854, 227858, 224616]:
-        decompose(model, test, i)
+# 4. Fit WITHOUT lease_commence_date
+B = build(BASE + ["remaining_lease_years"], CAT)
+B.fit(train[BASE + ["remaining_lease_years"] + CAT], y)
+coefB = pd.Series(B.named_steps["lr"].coef_,
+                  index=B.named_steps["pre"].get_feature_names_out())
+predB = np.expm1(B.predict(test[BASE + ["remaining_lease_years"] + CAT]))
+print(f"\nB) remaining only  : MAE S${mean_absolute_error(test.resale_price, predB):,.0f}")
+print(coefB[["num__remaining_lease_years"]].round(3))
