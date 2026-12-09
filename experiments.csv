@@ -23,3 +23,5 @@ date,model,params,metric_name,metric_value,notes
 2026-12-06,linreg_v3_street_te,v2 features + OOF smoothed street TE (k=15),MAE_SGD,51255,+2.6% vs v2; train-test gap 20.9%
 2026-12-06,linreg_v4_street_dev,v2 features + street TE centred on town TE (k=15),MAE_SGD,51253,+0.0% vs v3; gap 20.9%
 2026-12-07,lgbm_residual,"linear(year) + LGBM on residuals, street_te, no lease_commence",MAE_SGD,39952,-22.0% vs linear bar
+2026-12-09,lgbm_time_index,"linear(idx carry-forward, 4q lag) + LGBM residuals",MAE_SGD,41877,"+4.8% vs v5b 39,952"
+2026-12-09,lgbm_time_index,"linear(idx carry-forward, 4q lag) + LGBM residuals",MAE_SGD,39151,"-2.0% vs v5b 39,952"
