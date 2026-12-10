@@ -25,3 +25,7 @@ date,model,params,metric_name,metric_value,notes
 2026-12-07,lgbm_residual,"linear(year) + LGBM on residuals, street_te, no lease_commence",MAE_SGD,39952,-22.0% vs linear bar
 2026-12-09,lgbm_time_index,"linear(idx carry-forward, 4q lag) + LGBM residuals",MAE_SGD,41877,"+4.8% vs v5b 39,952"
 2026-12-09,lgbm_time_index,"linear(idx carry-forward, 4q lag) + LGBM residuals",MAE_SGD,39151,"-2.0% vs v5b 39,952"
+2026-12-10,holdout_index 4q,"2024 holdout, features ['log_area', 'storey_mid', 'remaining_lease_years'] + ['town', 'flat_type', 'flat_model']",MAE_SGD,44903,bias +836; growth window 4q
+2026-12-10,holdout_index 8q,"2024 holdout, features ['log_area', 'storey_mid', 'remaining_lease_years'] + ['town', 'flat_type', 'flat_model']",MAE_SGD,44956,"bias -3,405; growth window 8q"
+2026-12-10,holdout_index 12q,"2024 holdout, features ['log_area', 'storey_mid', 'remaining_lease_years'] + ['town', 'flat_type', 'flat_model']",MAE_SGD,45597,"bias -9,683; growth window 12q"
+2026-12-10,holdout_linear year,"2024 holdout, features ['log_area', 'storey_mid', 'remaining_lease_years', 'year'] + ['town', 'flat_type', 'flat_model']",MAE_SGD,53288,"bias +35,150; growth window Noneq"
