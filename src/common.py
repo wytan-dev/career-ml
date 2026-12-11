@@ -43,6 +43,33 @@ def score(model, train, test, num_cols, cat_cols):
     rmse = mean_squared_error(np.log1p(test["resale_price"]), pred_log) ** 0.5
     return mae, rmse, pred, pred_log
 
+def per_year(y_true, pred, months, label=""):
+    """MAE and signed bias per calendar year, on exactly the rows passed in.
+
+    Never drops a year: whatever rows went into the pooled score are the rows here.
+    """
+    y_true = np.asarray(y_true, dtype=float)
+    pred = np.asarray(pred, dtype=float)
+    years = pd.to_datetime(pd.Series(months)).dt.year.to_numpy()
+    assert len(y_true) == len(pred) == len(years), "per_year: length mismatch"
+    assert not np.isnan(pred).any(), "per_year: NaN predictions"
+
+    frame = pd.DataFrame({"year": years, "y": y_true, "p": pred})
+    frame["abs_err"] = (frame["y"] - frame["p"]).abs()
+    frame["bias"] = frame["y"] - frame["p"]
+
+    table = frame.groupby("year").agg(n=("y", "size"),
+                                      mae=("abs_err", "mean"),
+                                      bias=("bias", "mean"))
+
+    if label:
+        print(f"\n{label}")
+    print(f"{'year':>6} {'n':>8} {'MAE S$':>10} {'bias S$':>11}")
+    for year, r in table.iterrows():
+        print(f"{year:>6} {int(r.n):>8,} {r.mae:>10,.0f} {r.bias:>+11,.0f}")
+    return table
+
+
 
 def log_row(date, model_name, params, metric, value, notes):
     path = ROOT / "experiments.csv"
