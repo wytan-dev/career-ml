@@ -36,3 +36,30 @@ the last observed regime forward and the slowdown began after the training windo
 
 gap: why the 2025 bias flipped sign (+2,497) while 2026 improved - the carried growth rate
 fell, which removes overshoot at the far end but slightly under-shoots the near year.
+
+
+## v9 — street x flat_type composite key: DROPPED
+
+Run: `src/13_street_type_te.py`. Hierarchy cell(street, flat_type) -> street -> town -> prior,
+k=15, min 30 rows per cell, out-of-fold.
+
+Coverage: 1,778 cells, 455 (25.6%) thin. Test rows answered at cell 92.9%, street 5.5%,
+town 1.5% — the key was reachable, so the result is informative.
+
+| | MAE S$ | 2025 bias | 2026 bias | pooled bias |
+|---|---|---|---|---|
+| v8 (street_te) | 36,972 | +2,497 | -30,425 | -13,647 |
+| v9 (composite) | 36,810 | +5,347 | -25,752 | -9,903 |
+
+**Decision: drop.** -0.4% MAE is inside noise and does not pay for a four-level fallback chain
+over 1,778 cells. The bias improvement is a level re-levelling, not new information: 2025 got
+worse by 2,850 while 2026 got better by 4,673, so pooled bias only improved because the far
+year's error is larger.
+
+This is the second refutation of the location-interaction hypothesis (the first was street_dev,
+51,253 vs 51,255). The residual tree already receives street_te and flat_type and expresses the
+interaction itself, which is why a hand-built version adds nothing.
+
+gap: why the naive tree scored 80,936 vs linear 54,699 — a tree cannot output a value it never
+saw, so every 2025-26 row falls into the top year leaf and predictions clamp at ~2024 level.
+This is structural, not regime-driven: it would fail identically if growth had continued at 5%.
