@@ -63,3 +63,31 @@ interaction itself, which is why a hand-built version adds nothing.
 gap: why the naive tree scored 80,936 vs linear 54,699 — a tree cannot output a value it never
 saw, so every 2025-26 row falls into the top year leaf and predictions clamp at ~2024 level.
 This is structural, not regime-driven: it would fail identically if growth had continued at 5%.
+
+
+## v10 — published HDB Resale Price Index as the time term (lagged one quarter)
+
+Source: data.gov.sg `d_14f63e595975691e7c24a27ae4c07c79`, 147 quarters (1990-Q1..2026-Q3),
+saved as `data/rpi_quarterly.csv` (quarter,index). Used as log(RPI/100) in the linear part;
+lagged one quarter because the index for a quarter is published after it ends, and 4,509 of the
+2026-Q4 test rows have no published value at all.
+
+| | MAE S$ | 2025 bias | 2026 bias | pooled bias | dispersion |
+|---|---|---|---|---|---|
+| v8 internal 4q | 36,972 | +2,497 | -30,425 | -13,647 | 34,361 |
+| v10 RPI lag1 | 35,626 | -17,816 | -20,968 | -19,361 | 29,906 |
+
+**Verdict: diagnostic, not promoted.** Dispersion improved 4,455 while |bias| worsened 5,714:
+the predictions became tighter but landed at a worse level. 2026 gains 5,861 MAE and 9,457 bias;
+2025 loses 2,999 MAE with a 20,313 bias swing.
+
+**Why 2025 broke:** the published RPI moved +2.9% (2024Q4 197.9 -> 2025Q4 203.6) while the
+internal carry read +4.7%/yr and matched 2025 almost exactly (bias +2,497). The sample's raw
+transaction prices rose faster than the national hedonic index. A hedonic index is
+composition-adjusted; the target is raw per-transaction price, and the two diverge by year.
+
+**What it settles:** the 2026 gap is an information limit, not an encoding defect — external
+data does close most of it. It does not settle whether a better level path exists.
+
+gap: hedonic index vs raw transaction level — why an index can be right about the trend and
+wrong about the level.
