@@ -70,3 +70,58 @@ regime effect was the transform all along.
 
 This file exists, and before Tuesday I can say which number I'm trying to move first:
 MAE, bias, or the worst decile.
+
+## What the band came out as (2026-12-15)
+
+Four folds, one per year. Each fold trains on everything before that year and scores that year
+alone; the street encoder and the quarterly index are rebuilt inside the fold, so nothing sees
+its own year.
+
+| fold | year | n | MAE S$ | bias S$ | carried growth |
+|---|---|---|---|---|---|
+| 1 | 2023 | 25,754 | 55,648 | -51,648 | 11.8%/yr |
+| 2 | 2024 | 27,832 | 31,657 | -17,580 | 8.0%/yr |
+| 3 | 2025 | 25,084 | 28,821 | -23 | 5.2%/yr |
+| 4 | 2026 | 24,136 | 86,879 | -84,872 | 10.7%/yr |
+
+Mean 50,751, standard deviation 26,924, spread 58,058.
+
+Fold 3 is the one that licenses the others. It trains on exactly what v8 trains on and returns
+28,821 against production's 28,739, so the folds are measuring the same model the ladder has
+been measuring all along.
+
+36,972 is therefore one draw, not a property. That settles two open verdicts: v9's 0.4% and
+v10's 3.6% both sit far inside a spread of 58k, so neither could have been resolved by a test
+on this data. Reporting them as if they could was the mistake, not choosing to drop them.
+
+The pooled 2025-26 figure of 57,291 is not a contradiction of 36,972. Fold 4 carries a different
+year's growth, because it trains one year later. Same model, different anchor.
+
+## What the spread is actually about
+
+Bias moves with the growth rate carried into the fold year: 11.8% a year gave -51,648, 5.2% gave
+-23, 10.7% gave -84,872. That could mean the estimator is noisy, so I compared each fold's
+internal read against the official RPI for the year it is reading from.
+
+| fold reads from | internal read | official RPI |
+|---|---|---|
+| 2021 | 11.8% | +12.7% |
+| 2022 | 8.0% | +10.4% |
+| 2023 | 5.2% | +4.9% |
+| 2024 | 10.7% | +9.7% |
+
+The internal reads track the official index closely enough that the carry-forward isn't
+mismeasuring anything. It reproduces last year's growth faithfully and assumes it continues.
+The error is the difference between last year's growth and this year's, and the official index
+says that difference is large and unpredictable: 2024 was +9.7%, 2025 was +2.9%, 2026 went flat.
+
+Stated plainly, v8 is a momentum model. It does well when the market repeats and badly when it
+turns. No feature and no encoding changes that, because the growth figure is read off the
+target itself.
+
+## The next question
+
+A 4-quarter shift means predictions are made from a price level that is already a year old, and
+then extrapolated with a growth rate read from the year before that. Whether the shift can be
+shortened on the scoring side, where the previous quarter's median would genuinely be known at
+prediction time, is the next thing worth testing.

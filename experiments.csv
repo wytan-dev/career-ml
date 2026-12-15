@@ -32,3 +32,4 @@ date,model,params,metric_name,metric_value,notes
 2026-12-12,lgbm_index_4q,"linear(idx carry-forward, 4q growth) + LGBM residuals",MAE_SGD,36972,"-7.5% vs v5b 39,952; bias -13,647"
 2026-12-12,composite_street_type_te,"street x flat_type OOF (k_cell 15, min 30) -> street -> town",MAE_SGD,36810,"-0.4% vs v8 36,972; bias -9,903"
 2026-12-13,exog_rpi_lag1,"published HDB RPI as time term (lag1), no internal index",MAE_SGD,35626,"-3.6% vs v8 36,972; bias -19,361"
+2026-12-15,cv_band_v8,"expanding folds [2023, 2024, 2025, 2026], frozen v8 config, no re-tuning",MAE_SGD,50751,"mean 50,751 sd 26,924 across folds; per-fold [55648, 31657, 28821, 86879]"
