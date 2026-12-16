@@ -125,3 +125,42 @@ A 4-quarter shift means predictions are made from a price level that is already 
 then extrapolated with a growth rate read from the year before that. Whether the shift can be
 shortened on the scoring side, where the previous quarter's median would genuinely be known at
 prediction time, is the next thing worth testing.
+
+## Does the anchor have to be a year old? (2026-12-16)
+
+The band said the error is momentum: v8 carries last year's growth forward. That made the
+4-quarter shift look merely conservative, since a sale in quarter Q only needs Q-1's median,
+which is known before Q starts. So the frozen pipeline was rerun with the shift at 4, 2 and 1.
+
+| shift | growth window reads | read | MAE S$ | bias S$ | 2026 bias S$ |
+|---|---|---|---|---|---|
+| 4 | 2023 | 4.7%/yr | 36,972 | -13,647 | -30,425 |
+| 2 | late 2023 into 2024 | 5.5%/yr | 38,455 | -17,897 | -36,781 |
+| 1 | 2024 | 8.1%/yr | 55,008 | -45,397 | -74,008 |
+
+Shift 4 reproducing 36,972 is what makes the other two rows readable. (The first attempt used the
+3-quarter growth window from the older index version and reproduced v6 at 39,151 instead; the
+control caught it before any conclusion was drawn from the sweep.)
+
+The result is not that staleness is protective. Shortening the shift also slides the growth window
+forward, because the window sits at the end of the shifted series. Shift 4 reads 2023, which was
++4.9% officially. Shift 1 reads 2024, which was +9.7%. So the sweep does not really compare stale
+against fresh, it compares reading a slow year against reading a boom year, and the error follows
+the year rather than the staleness.
+
+The consequence is uncomfortable: v8's 36,972 comes from the window landing on the one slow year
+in recent history. Nothing in the design selected that, and a config this fragile is worth knowing
+about before it goes in a README.
+
+## Prediction recorded before the next run
+
+Run the same sweep inside the four CV folds. Official RPI growth for the years the windows land on:
+2021 +12.7%, 2022 +10.4%, 2023 +4.9%, 2024 +9.7%, 2025 +2.9%.
+
+- fold 2024: shift 4 reads 2022 (+10.4) against shift 1 reading 2023 (+4.9) -> shift 1 better
+- fold 2025: shift 4 reads 2023 (+4.9) against shift 1 reading 2024 (+9.7) -> shift 4 better
+- fold 2026: shift 4 reads 2024 (+9.7) against shift 1 reading 2025 (+2.9) -> shift 1 better
+
+If that ordering appears, no fixed shift is right, the growth read is a coin flip on whether last
+year predicts the next, and the config's accuracy is set by which year its window happens to land on.
+
