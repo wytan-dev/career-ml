@@ -164,3 +164,54 @@ Run the same sweep inside the four CV folds. Official RPI growth for the years t
 If that ordering appears, no fixed shift is right, the growth read is a coin flip on whether last
 year predicts the next, and the config's accuracy is set by which year its window happens to land on.
 
+## v13 — shift sweep, each fold on its own data (Dec 17)
+
+Question: v11's band (28.8k–86.9k) and v12's sealed-test number for shift 1
+(55,008) disagreed. Is the 4-quarter shift what makes the spread, and does
+one shift hold up across folds?
+
+Method: shift_cv.py — inside each fold, build the index from that fold's
+training data only; evaluate shift 4 and shift 1 on the held-out year.
+Control: shift 4 must reproduce cv_band exactly (sanity check that the new
+script is wired the same way).
+
+| fold | year | n      | shift 4 | growth | shift 1 | growth | winner |
+|------|------|--------|---------|--------|---------|--------|--------|
+| 1    | 2023 | 25,754 | 55,648  | 11.8%  | 26,214  | 8.1%   | 1      |
+| 2    | 2024 | 27,832 | 31,657  | 8.0%   | 29,305  | 5.0%   | 1      |
+| 3    | 2025 | 25,084 | 28,821  | 5.2%   | 36,090  | 9.6%   | 4      |
+| 4    | 2026 | 24,136 | 86,879  | 10.7%  | 37,725  | 3.3%   | 1      |
+
+Control: shift 4 vs cv_band, diff +0 on all four folds.
+
+shift 4: mean 50,751   sd 26,924   [55,648, 31,657, 28,821, 86,879]
+shift 1: mean 32,334   sd  5,471   [26,214, 29,305, 36,090, 37,725]
+
+Prediction (folds 2024–2026): 3/3 held — predicted shift 1, 4, 1; got 1, 4, 1.
+
+Result: shift 1 wins 3 of 4 folds. Mean down 36% (50,751 → 32,334), sd
+down 80% (26,924 → 5,471), worst fold 37,725 vs 86,879. Only loss: 2025
+(36,090 vs 28,821).
+
+Why it flips: the shift sets two things at once — how old the price-level
+anchor is, and which year's growth rate gets carried forward. Fold 2025:
+shift 1 read 9.6% (2024's rate) when 2025 actually grew 2.9% — lost.
+Fold 2026: shift 4 read 10.7% (2024's rate), shift 1 read 3.3% — shift 1
+won by 49k. So the winner follows whichever year's growth the window lands
+on; the growth read is a coin flip on whether last year predicts next.
+
+The tell is fold 2024: shift 1 read 5.0% (2023's rate) while 2024 grew
+9.7% — the worse growth number — and still won by 2,352. Shift 4
+extrapolates from a level five quarters old, shift 1 from one quarter old,
+and in 2024 the fresher anchor did the work.
+
+Open questions:
+- The fold table dropped bias. Whether fold 2024's win came from a better
+  level or a tighter spread is not settled.
+- v12 scored shift 1 at 55,008 on the sealed 2025-26 test, here it averages
+  32,334. Not a contradiction: the folds retrain each year (index ends the
+  year before), the test used one index built from data ending 2024, so its
+  shift 1 read 2024's 9.7% into both 2025 and 2026.
+
+Verdict: no fixed shift is robust — the ordering follows the year. Shift 1
+is the better default when retraining each year.
