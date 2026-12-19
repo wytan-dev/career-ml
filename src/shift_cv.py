@@ -123,13 +123,15 @@ def main():
 
     rows = [one_fold(df, year, frozen, lgb) for year in FOLD_YEARS]
 
-    print(f"\nfold  year      n   | shift 4  MAE S$   growth  | shift 1  MAE S$   growth  | winner")
+    print(f"\n{'fold':<6}{'year':<6}{'n':>7}  | {'shift 4':<33} | {'shift 1':<33} | winner")
+    print(f"{'':21}| {'MAE S$':>12}  {'bias S$':>10}  {'growth':>7} | {'MAE S$':>12}  {'bias S$':>10}  {'growth':>7} |")
     for i, r in enumerate(rows, 1):
         a, b = r["by_shift"][4], r["by_shift"][1]
         win = 4 if a["mae"] < b["mae"] else 1
         print(f"{i:<6}{r['year']:<6}{r['n']:>7,}  | "
-              f"{a['mae']:>12,.0f}  {100*(np.exp(4*a['growth'])-1):>6.1f}%  | "
-              f"{b['mae']:>12,.0f}  {100*(np.exp(4*b['growth'])-1):>6.1f}%  | {win}")
+              f"{a['mae']:>12,.0f}  {a['bias']:>+10,.0f}  {100*(np.exp(4*a['growth'])-1):>6.1f}%  | "
+              f"{b['mae']:>12,.0f}  {b['bias']:>+10,.0f}  {100*(np.exp(4*b['growth'])-1):>6.1f}%  | {win}")
+
 
     # wiring control: shift 4 must land on cv_band's numbers to the dollar
     print("\ncontrol, shift 4 vs cv_band:")

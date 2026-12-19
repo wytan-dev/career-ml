@@ -215,3 +215,65 @@ Open questions:
 
 Verdict: no fixed shift is robust — the ordering follows the year. Shift 1
 is the better default when retraining each year.
+
+
+## v13b — bias beside MAE: the shift-1 win is a level win (2026-12-19)
+
+Print-only change to src/shift_cv.py: the fold table now carries signed bias next to
+MAE for both shifts. Control: shift 4 reproduces cv_band to the dollar (diff +0 on
+all four folds).
+
+| fold | year | n      | shift 4 MAE | shift 4 bias | shift 1 MAE | shift 1 bias | winner |
+|------|------|--------|-------------|--------------|-------------|--------------|--------|
+| 1    | 2023 | 25,754 | 55,648      | -51,648      | 26,214      | -8,087       | 1      |
+| 2    | 2024 | 27,832 | 31,657      | -17,580      | 29,305      | +13,239      | 1      |
+| 3    | 2025 | 25,084 | 28,821      | -23          | 36,090      | -24,028      | 4      |
+| 4    | 2026 | 24,136 | 86,879      | -84,872      | 37,725      | -22,715      | 1      |
+
+spread = sqrt(MAE^2 - bias^2), in S$:
+
+| fold | year | spread shift 4 | spread shift 1 |
+|------|------|----------------|----------------|
+| 1    | 2023 | 20,717         | 24,935         |
+| 2    | 2024 | 26,327         | 26,144         |
+| 3    | 2025 | 28,821         | 26,928         |
+| 4    | 2026 | 18,566         | 30,120         |
+
+Read: the shift-1 win is a bias win, not a scatter win. Fold 2024 — the tell —
+bias goes -17,580 to +13,239, shrank 4,341 and crossed zero, while the spreads are
+26,327 vs 26,144 (183 apart). Of the 143.4M drop in MAE^2, 133.8M (93%) is bias and
+9.6M is spread. Same across the table: shift 1's spread is no better (24.9k / 26.1k
+/ 26.9k / 30.1k against 20.7k / 26.3k / 28.8k / 18.6k), yet it wins three folds
+because the bias falls 43.6k, 4.3k and 62.2k there. The one loss, 2025, is also
+bias: -24,028 against -23.
+
+So the shift does not make predictions tighter; it moves where they sit. A fresher
+anchor is a better level most years, and worst at the turning year when the latest
+growth read stops repeating (2025: read 9.6%, actual 2.9%).
+
+Call: shift 1 becomes the default — on the condition the index is rebuilt each year
+from the rows available at that point, as every fold here does. The edge is the
+fresher level; freeze the index and the freshness is gone. Keep shift 4 as the
+fallback, and report both.
+
+
+## v13c — the sample's own median tracks the RPI (2026-12-19)
+
+The probe left over from the shift thread: does the sample's quarterly median log price move with
+log(RPI)? src/median_vs_rpi.py, 246,202 post-2017 rows, quarterly median resale_price (log1p),
+RPI from data/rpi_quarterly.csv (1990Q1-2026Q3). Both series set to 0 at 2019Q1, gap = log_med
+minus log_rpi, year-on-year = diff(4). Figure: notebooks/fig_median_vs_rpi.png.
+
+- gap: peaks at 0.081 in 2021Q2, then 0.019-0.032 through 2023-2024, 0.015-0.027 through 2025,
+  0.024 / 0.027 / 0.041 in 2026 Q1-Q3.
+- year-on-year: 2024 nearly identical (2024Q4: 0.094 against 0.093); 2025 close (2025Q4: 0.016
+  against 0.028).
+- one break: 2026Q3, sample +1.3% on the year against the RPI at -0.6%.
+
+Read: the two track, so the 2026 gap is index vintage, not a change in the mix of flats sold.
+The 2026Q3 point is one quarter and is the RPI figure most likely to be revised; record it,
+do not chase it. The time-term thread is closed: no time encoding fixes the 2026 miss, because
+the 2026 slowdown was not in the data before 2026. That is an information limit; report per year.
+
+Limits: the sample median is not composition adjusted (the RPI is hedonic), so a shift in the mix
+of flats would show up in the median as price growth; RPI quarters are also revised later.
