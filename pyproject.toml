@@ -11,5 +11,6 @@ dependencies = [
     "requests",
     "matplotlib",
     "matplotlib-inline",
-    "lightgbm"
+    "lightgbm",
+    "duckdb>=2.0.1",
 ]

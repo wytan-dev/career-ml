@@ -28,7 +28,7 @@ Deliberate break: drop `min_periods=1`; the first three rows of each town must d
 
 ## How I'll check
 
-A script, `notebooks/sql_week_check.py` (or a notebook cell), runs the three SQL queries and compares each with the pandas check above. It prints OK per query, or the first mismatching key.
+A script, `src/sql_week_check.py`, runs the three SQL queries and compares each with the pandas check above. It prints OK per query, or the first mismatching key.
 
 ---
 
