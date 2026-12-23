@@ -224,5 +224,7 @@ __marimo__/
 
 # Local datasets and generated reports
 /data/*.csv
+!data/town_region.csv
 /notebooks/data/
 /notebooks/reports/
+
