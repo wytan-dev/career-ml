@@ -19,6 +19,12 @@ def report(name, got, exp, key):
     for col in e.columns:
         if col in keys:
             continue
+        bad = g[col].isna() | e[col].isna()
+        if bad.any():
+            i = bad.idxmax()
+            print(name, "MISMATCH missing", col, "at", tuple(g.loc[i, keys]),
+                  "sql", g.loc[i, col], "pandas", e.loc[i, col])
+            return
         d = (g[col].astype(float) - e[col].astype(float)).abs()
         if d.max() > 0.01:
             i = d.idxmax()
@@ -77,7 +83,46 @@ def q2():
     report("q2 group", sql, exp, ["town", "flat_type"])
 
 
+def q3():
+    con = duckdb.connect()
+    sql = con.sql("""
+        SELECT town,
+               quarter,
+               q_med,
+               MEDIAN(q_med) OVER (
+                   PARTITION BY town ORDER BY quarter
+                   ROWS BETWEEN 3 PRECEDING AND CURRENT ROW
+               ) AS roll4
+        FROM (
+            SELECT town,
+                   CAST(year(month) AS TEXT) || 'Q' || CAST(quarter(month) AS TEXT) AS quarter,
+                   MEDIAN(resale_price) AS q_med
+            FROM 'notebooks/data/processed/hdb_clean.parquet'
+            GROUP BY town, quarter
+        ) t
+        ORDER BY town, quarter
+    """).df()
+
+    df = pd.read_parquet(HDB)
+    df["quarter"] = (
+        df["month"].dt.year.astype(str) + "Q" + df["month"].dt.quarter.astype(str)
+    )
+    exp = (
+        df.groupby(["town", "quarter"], dropna=False)
+        .agg(q_med=("resale_price", "median"))
+        .reset_index()
+        .sort_values(["town", "quarter"])
+    )
+    exp["roll4"] = (
+        exp.groupby("town")["q_med"]
+        .rolling(4, min_periods=1)
+        .median()
+        .reset_index(level=0, drop=True)
+    )
+    report("q3 rolling", sql, exp, ["town", "quarter"])
+
 
 if __name__ == "__main__":
     q1()
     q2()
+    q3()
