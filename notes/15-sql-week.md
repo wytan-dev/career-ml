@@ -33,8 +33,18 @@ A script, `src/sql_week_check.py`, runs the three SQL queries and compares each 
 ---
 
 Reading notes from 2026-12-21, for reference when writing the SQL:
+
 - GROUP BY collapses many rows into one per group; a window function (`func(...) OVER (...)`) computes across a group but keeps every row.
 - `PARTITION BY town` = the slices (same idea as GROUP BY, no collapse). `ORDER BY quarter` = order inside a slice, so "previous row" means something. `ROWS BETWEEN 3 PRECEDING AND CURRENT ROW` = the frame (this row plus the three before it).
 - WHERE runs before window functions, so a window result cannot be filtered in the same query; wrap in a subquery and filter outside.
 - Ties in ranking: RANK() gives 1,1,3; DENSE_RANK() gives 1,1,2; ROW_NUMBER() gives 1,2,3 (pandas: method="min", "dense", "first").
 - pandas rolling(4) returns NaN until it has 4 rows; SQL's frame returns the median of however many rows exist. Use min_periods=1 to match.
+
+## Results
+
+1. Queries (run on 245,973 rows covering 2017-01 to 2026-11; the home file has 246,202 rows):
+    1. Query 1: q1 executed the town-region join and produced 5 regions with the expected counts and means. The deliberate break (deleting a town) caused the check to fail as expected.
+    2. Query 2: q2 computed the grouped medians correctly across 131 town × flat_type pairs. The deliberate break (swapping `median()` for `avg()`) resulted in a mismatch on the median values.
+    3. Query 3: q3 generated the rolling medians for 1,040 town-quarters. Dropping `min_periods=1` still printed OK, which exposed the hole in the check; adding the `isna()` guard and rerunning produced `MISMATCH missing roll4 at ('ANG MO KIO', '2017Q1') sql 360000.0 pandas nan`, and restoring `min_periods=1` returned OK.
+
+2. Observations: The q3 sequence exposed a hole in `report()`: `d.max()` skips NaN values, so missing rolling values could pass unnoticed; the `isna()` guard closed that gap. A check that can't be broken on purpose proves nothing.
