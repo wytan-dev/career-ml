@@ -1,11 +1,11 @@
 """v8 — freeze the 4q growth window into the production index config.
 
-The 2024 holdout picked a 4-quarter window, but 09_time_index.py hardcodes
+The 2024 holdout picked a 4-quarter window, but time_index.py hardcodes
 tail(3), so the decision was never written into the code. This script re-runs the
 same v6 pipeline with WINDOW = 4, prints per-year MAE and bias, and logs one row.
-09 stays frozen; everything else is imported from it.
+time_index.py stays frozen; everything else is imported from it.
 
-Run from the repo root:  python src/12_index_4q.py
+Run from the repo root:  python src/index_4q.py
 """
 import importlib.util
 import sys
