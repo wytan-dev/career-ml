@@ -192,7 +192,10 @@ S$28,821 to S$86,879. The bias follows the growth rate each fold carried: 11.8% 
 into 2023 gave bias -S$51,648; 5.2% into 2025 gave almost none (-S$23); 10.7% into 2026
 gave -S$84,872. Fold 3 is the control: it trains on the same rows as the production
 model and scores S$28,821 against the test's S$28,739, a S$82 gap (a reproduction,
-not an exact match).
+not an exact match). On the same machine, rerunning `cv_band.py` can stop fold 4 at a
+different iteration count: one run stopped at 3,519 and scored S$87,310 instead of
+S$86,879 at 3,997 (four-fold mean S$50,859, sd S$27,117), so treat fold-4 differences
+of a few hundred S$ as run-to-run noise.
 
 v13 retrained all four folds with shift 1 instead of shift 4:
 
