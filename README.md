@@ -13,7 +13,7 @@ The current model (v8) is off by S$36,972 on average on the held-out 2025–26 t
 set, which is 5.6% of the average sale price in that test set (S$660,337). This is
 one measurement, not a fixed property: when the same model is retrained four times
 and tested on a different year each time (2023–2026), its average error ranges from
-S$28,821 to S$86,879 (mean S$50,751, standard deviation S$26,924).
+S$28,739 to S$83,471 (mean S$48,854, standard deviation S$25,642).
 
 ## The question
 
@@ -85,15 +85,15 @@ are not directly comparable.
 | v8 | 4-quarter growth window instead of 3-quarter | 36,972 | sealed test 2025–26 | promoted to production |
 | v9 | street × flat_type encoding (k=15, min 30) | 36,810 | sealed test 2025–26 | drop; 0.4% is inside noise |
 | v10 | published HDB price index as time term, lag 1 quarter | 35,626 | sealed test 2025–26 | diagnostic only; tighter but worse level |
-| v11 | expanding-window CV on frozen v8, folds 2023–26 | 50,751 (sd 26,924) | four-fold mean | report a band, not one number |
+| v11 | expanding-window CV on frozen v8, folds 2023–26 | 48,854 (sd 25,642) | four-fold mean | report a band, not one number |
 | v12 | shift sweep on test: 4 / 2 / 1 quarters | 36,972 / 38,455 / 55,008 | sealed test 2025–26 | no fixed shift chosen |
-| v13 | 4-fold retrained shift sweep: shift 4 / shift 1 | 50,751 / 32,334 | four-fold mean | shift 1 default if index rebuilt yearly; shift 4 fallback |
+| v13 | 4-fold retrained shift sweep: shift 4 / shift 1 | 48,854 / 32,808 | four-fold mean | shift 1 default if index rebuilt yearly; shift 4 fallback |
 
 Read down the version column: each change is compared with the row directly above it,
 and the basis column says whether that comparison was on the sealed 2025–26 test, the
 2024 holdout, or a four-fold mean. Read that way, the later gains — v9's 0.4%, v10's
-3.6% and v13's shift-1 mean of S$32,334 — all sit inside the four-fold band of
-S$28,821–S$86,879.
+3.6% and v13's shift-1 mean of S$32,808 — all sit inside the four-fold band of
+S$28,739–S$83,471.
 
 A few terms from the table, in plain words: a "lookup" predicts from past sales with
 the same town or flat type; "one-hot" means separate yes/no flags for each category;
@@ -182,30 +182,30 @@ quarterly index inside the fold from its training rows only.
 
 | fold | year scored | MAE S$ | bias S$ | growth carried forward |
 |---|---|---:|---:|---:|
-| 1 | 2023 | 55,648 | -51,648 | 11.8%/yr |
-| 2 | 2024 | 31,657 | -17,580 | 8.0%/yr |
-| 3 | 2025 | 28,821 | -23 | 5.2%/yr |
-| 4 | 2026 | 86,879 | -84,872 | 10.7%/yr |
+| 1 | 2023 | 53,102 | -48,693 | 11.1%/yr |
+| 2 | 2024 | 30,104 | -13,244 | 7.0%/yr |
+| 3 | 2025 | 28,739 | +2,497 | 4.7%/yr |
+| 4 | 2026 | 83,471 | -81,219 | 9.8%/yr |
 
-The four-fold mean MAE is S$50,751 with standard deviation S$26,924, ranging from
-S$28,821 to S$86,879. The bias follows the growth rate each fold carried: 11.8% a year
-into 2023 gave bias -S$51,648; 5.2% into 2025 gave almost none (-S$23); 10.7% into 2026
-gave -S$84,872. Fold 3 is the control: it trains on the same rows as the production
-model and scores S$28,821 against the test's S$28,739, a S$82 gap (a reproduction,
-not an exact match). On the same machine, rerunning `cv_band.py` can stop fold 4 at a
-different iteration count: one run stopped at 3,519 and scored S$87,310 instead of
-S$86,879 at 3,997 (four-fold mean S$50,859, sd S$27,117), so treat fold-4 differences
-of a few hundred S$ as run-to-run noise.
+The four-fold mean MAE is S$48,854 with standard deviation S$25,642, ranging from
+S$28,739 to S$83,471. The bias follows the growth rate each fold carried: 11.1% a year
+into 2023 gave bias -S$48,693; 4.7% into 2025 gave +S$2,497; 9.8% into 2026 gave
+-S$81,219. Fold 3 is the control: it trains on the same rows as the production model
+and matches its 2025 row to the dollar (S$28,739, bias +S$2,497). `src/cv_band_deterministic.py`
+loads the 4-quarter configuration explicitly and sets `deterministic=true` with
+`force_col_wise=true`; two runs repeated fold 4 exactly at 3,519 iterations and
+S$83,471. The older `cv_band.py` scan picked the 3-quarter v6 config, so its band
+(S$50,751 / S$26,924) should not be quoted as v8.
 
 v13 retrained all four folds with shift 1 instead of shift 4:
 
 | model | four-fold mean MAE S$ | standard deviation S$ | worst fold S$ |
 |---|---:|---:|---:|
-| shift 4 (v8 configuration) | 50,751 | 26,924 | 86,879 (2026) |
-| shift 1 | 32,334 | 5,471 | 37,725 (2026) |
+| shift 4 (v8 configuration) | 48,854 | 25,642 | 83,471 (2026) |
+| shift 1 | 32,808 | 6,640 | 42,057 (2026) |
 
-Shift 1 wins three of four folds and cuts the 2026 fold from S$86,879 to S$37,725; its
-only loss is 2025 (S$36,090 against S$28,821). The gain is a better overall price level,
+Shift 1 wins three of four folds and cuts the 2026 fold from S$83,471 to S$42,057; its
+only loss is 2025 (S$32,739 against S$28,739). The gain is a better overall price level,
 not a tighter spread. It holds only if the index is rebuilt each year from the rows
 available at that point, as these folds do. With a frozen index, shift 4 stays as the
 fallback. Report both.
@@ -270,7 +270,7 @@ You need Python 3.11 or newer and uv installed.
 
    ```bash
    uv run python src/index_4q.py   # prints v8: S$36,972 on the 2025-26 test
-   uv run python src/cv_band.py    # prints the four-fold band: mean S$50,751
+   uv run python src/cv_band_deterministic.py  # prints the four-fold band: mean S$48,854
    ```
 
    Running these scripts appends rows to `experiments.csv` (that is what `log_row`

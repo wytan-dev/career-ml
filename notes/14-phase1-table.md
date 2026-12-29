@@ -16,8 +16,8 @@
 | v8 | growth window 4q instead of 3q | 36,972 | sealed test 2025-26 | +2,497 | -30,425 | promoted: production window, stop tuning the time term |
 | v9 | street × flat_type composite TE (k=15, min 30), hierarchical fallback | 36,810 | sealed test 2025-26 | +5,347 | -25,752 | drop: 0.4% is inside noise; bias gain is re-levelling, not new information |
 | v10 | published HDB RPI as time term, lag 1 quarter | 35,626 | sealed test 2025-26 | -17,816 | -20,968 | diagnostic only, not promoted: tighter but worse level; 2025 bought, 2026 paid for |
-| v11 | expanding CV band, frozen v8 config, folds 2023-26 | 50,751 | 4-fold CV mean (2023-26) |  |  | report a band, not a single number: mean 50,751 sd 26,924; v9/v10 differences are inside the spread |
+| v11 | expanding CV band, frozen v8 config, folds 2023-26 | 48,854 | 4-fold CV mean (2023-26) |  |  | report a band, not a single number: mean 48,854 sd 25,642; v9/v10 differences are inside the spread |
 | v12 | shift sweep on sealed test: shift 4 / 2 / 1 | 36,972 / 38,455 / 55,008 | sealed test 2025-26 |  |  | not promoted: shift 4 reproduces v8; shift 2/1 worse (2026 bias -30,425 / -36,781 / -74,008); no fixed shift chosen |
-| v13 | 4-fold retrained shift sweep: shift 4 / shift 1 | 50,751 / 32,334 | 4-fold CV mean (2023-26) |  |  | shift 1 is the default when the index is rebuilt yearly (level win, not spread); shift 4 stays as fallback; report both[^v13] |
+| v13 | 4-fold retrained shift sweep: shift 4 / shift 1 | 48,854 / 32,808 | 4-fold CV mean (2023-26) |  |  | shift 1 is the default when the index is rebuilt yearly (level win, not spread); shift 4 stays as fallback; report both[^v13] |
 
-[^v13]: v13b added no new MAE; per-fold bias (shift 4 / shift 1): 2023 -51,648 / -8,087; 2024 -17,580 / +13,239; 2025 -23 / -24,028; 2026 -84,872 / -22,715.
+[^v13]: v13b added no new MAE; per-fold bias (shift 4 / shift 1): 2023 -48,693 / -9,841; 2024 -13,244 / +14,331; 2025 +2,497 / -17,868; 2026 -81,219 / -30,221.

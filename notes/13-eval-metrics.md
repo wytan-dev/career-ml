@@ -277,3 +277,40 @@ the 2026 slowdown was not in the data before 2026. That is an information limit;
 
 Limits: the sample median is not composition adjusted (the RPI is hedonic), so a shift in the mix
 of flats would show up in the median as price growth; RPI quarters are also revised later.
+
+
+## Why fold 4 moves between runs (2026-12-29)
+
+- On the same machine, fold 4 early-stopped at 3,997 iterations and scored S$86,879; another run stopped at 3,519 and scored S$87,310 (four-fold mean 50,859, sd 27,117 against 50,751 / 26,924).
+- Parallel histogram building sums floats in the order threads finish, so thread count or scheduling changes rounding, nudges split gains, and can move early stopping to a different iteration.
+- The four dials: `deterministic` (CPU-only request for stable results across `num_threads`), `num_threads` (thread count, 0 = OpenMP default, not to be changed mid-training), `force_col_wise` / `force_row_wise` (fix histogram direction, mutually exclusive; both false lets LightGBM time both and pick one), and `random_state` (seeds bagging and `feature_fraction`, but is overridden by explicit seeds).
+- The docs say pin it with `deterministic=true` plus one of `force_col_wise=true` or `force_row_wise=true` (never both), on the condition of the CPU device and the same data and parameters, with `num_threads` allowed to differ.
+- Caveat: `deterministic=true` may slow training, and results are still expected to differ with different seeds, LightGBM versions, compiler builds, or systems.
+
+## v13e — the loader picked v6; corrected 4q pinned rerun (2026-12-29)
+
+`cv_band.py` and `shift_cv.py` both load the frozen config by scanning `src/` for the
+first module exposing all seven names. `index_4q.py` exposes only `build_index` at
+module level, with the rest on its `v6` module, so `time_index.py` wins. That is the v6
+script with a 3-quarter growth window (`tail(3)`). Fold 3 was the tell: 28,821 with bias
+-23 is v6's 2025 row, while v8's 2025 row is 28,739 with bias +2,497. v12 was not
+affected because `shift_sweep.py` carries its own `tail(4)` index.
+
+The corrected pinned rerun loads `index_4q.py` explicitly, uses the 4-quarter window
+for both shifts, and sets `deterministic=true` plus `force_col_wise=true`. Two runs
+repeated exactly, including fold 4 at 3,519 iterations.
+
+| fold | year | n | shift 4 MAE / bias / growth / iters | shift 1 MAE / bias / growth | winner |
+|---|---|---|---|---|---|
+| 1 | 2023 | 25,754 | 53,102 / -48,693 / 11.1% / 324 | 26,708 / -9,841 / 8.6% | 1 |
+| 2 | 2024 | 27,832 | 30,104 / -13,244 / 7.0% / 2964 | 29,727 / +14,331 / 4.7% | 1 |
+| 3 | 2025 | 25,084 | 28,739 / +2,497 / 4.7% / 3995 | 32,739 / -17,868 / 8.1% | 4 |
+| 4 | 2026 | 24,136 | 83,471 / -81,219 / 9.8% / 3519 | 42,057 / -30,221 / 5.0% | 1 |
+
+shift 4: mean 48,854   sd 25,642   [53,102, 30,104, 28,739, 83,471]
+shift 1: mean 32,808   sd  6,640   [26,708, 29,727, 32,739, 42,057]
+
+Control: fold 3 shift 4 matches v8's 2025 row to the dollar (28,739, bias +2,497).
+The old band (50,751 / 26,924) and old shift-1 fold results came from the v6 3-quarter
+window and must not be quoted as v8. Direction holds: shift 1 wins 3 of 4 folds and
+cuts sd; 2025 is still its only loss (32,739 against 28,739).

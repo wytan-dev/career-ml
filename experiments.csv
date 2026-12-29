@@ -27,3 +27,5 @@ date,model,params,metric_name,metric_value,notes
 2026-12-16,shift_1,"quarterly median shifted 1q, otherwise frozen v8",MAE_SGD,55008.0,"bias -45,397; vs v8 36,972 +48.8%"
 2026-12-17,shift_cv_s4,"folds [2023, 2024, 2025, 2026], frozen v8 config, index shift 4",MAE_SGD,50751.0,"mean 50,751 sd 26,924; per fold [55648, 31657, 28821, 86879]"
 2026-12-17,shift_cv_s1,"folds [2023, 2024, 2025, 2026], frozen v8 config, index shift 1",MAE_SGD,32334.0,"mean 32,334 sd 5,471; per fold [26214, 29305, 36090, 37725]"
+2026-12-29,cv_pinned_s4,"explicit index_4q (4q window), deterministic=True, force_col_wise=True, shift 4",MAE_SGD,48854,"mean 48,854 sd 25,642; per fold [53102, 30104, 28739, 83471]"
+2026-12-29,cv_pinned_s1,"explicit index_4q (4q window), deterministic=True, force_col_wise=True, shift 1",MAE_SGD,32808,"mean 32,808 sd 6,640; per fold [26708, 29727, 32739, 42057]"
