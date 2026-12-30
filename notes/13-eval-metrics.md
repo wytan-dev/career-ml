@@ -31,6 +31,8 @@ Prediction, recorded now: the 2026 error should show the first shape, because th
 regime in that year doesn't exist anywhere in training. Writing this down first is
 what stops me reading the plot backwards once I've seen it.
 
+Ran 2026-12-30: the 2026 curve is flat at a high error and the 2025 control closes. See the section at the bottom.
+
 ## Decision 3: MAE on its own hides the tail
 
 Report three things: MAE in S$, the mean absolute error of the worst decile, and the
@@ -314,3 +316,25 @@ Control: fold 3 shift 4 matches v8's 2025 row to the dollar (28,739, bias +2,497
 The old band (50,751 / 26,924) and old shift-1 fold results came from the v6 3-quarter
 window and must not be quoted as v8. Direction holds: shift 1 wins 3 of 4 folds and
 cuts sd; 2025 is still its only loss (32,739 against 28,739).
+
+
+## The learning curve, run at last (2026-12-30)
+
+Decision 2's pre-registered test, run on the pinned 4q config: fold 4 (2026) with fold 3 (2025) as the control. Both 100% rows reproduce the band to the dollar — 2025 at 28,739 with 3,995 iterations, and 2026 at 83,471 with 3,519.
+
+| year | share of training rows | n_train | train MAE S$ | validation MAE S$ | p90 S$ | worst-decile mean S$ |
+|---|---:|---:|---:|---:|---:|---:|
+| 2026 | 25% | 55,516 | 21,335 | 83,637 | 151,164 | 192,996 |
+| 2026 | 50% | 111,033 | 21,165 | 78,923 | 143,229 | 182,203 |
+| 2026 | 75% | 166,550 | 21,166 | 85,009 | 150,904 | 188,668 |
+| 2026 | 100% | 222,066 | 20,657 | 83,471 | 147,630 | 185,816 |
+| 2025 | 25% | 49,246 | 21,709 | 32,690 | 73,154 | 106,746 |
+| 2025 | 50% | 98,491 | 20,352 | 30,237 | 66,097 | 98,471 |
+| 2025 | 75% | 147,736 | 20,343 | 29,461 | 64,222 | 93,484 |
+| 2025 | 100% | 196,982 | 19,743 | 28,739 | 62,916 | 94,571 |
+
+The 2026 curve is flat at a high error (train near 21,000, validation near 83,000 at every size), which is the mis-specification shape and means more data will not help. The 2025 control falls from 32,690 to 28,739 as the rows grow, which is the variance shape and means more data helps, slowly.
+
+On the 2026 fold the MAE is 83,471, the 90th percentile is 147,630 and the worst tenth averages 185,816, so the single-flat answer is "expect around 83,000, and a tenth of cases are off by more than twice that".
+
+The subsample is random inside the fold's own training rows, so this measures data volume and says nothing about a different era. The prediction recorded on 14 December held.
