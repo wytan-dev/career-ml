@@ -58,15 +58,23 @@ predictions are medians, which is one reason the level sits low.
   mean and standard deviation of MAE.
 - 2025-26 is never scored during CV.
 
-## Next experiment: Duan's smearing
+## Duan's Smearing , ran 2027-01-01
 
-Fitting on log(price) and predicting with `expm1` gives a conditional median, not a
-mean, so the level sits low by roughly `exp(sigma^2 / 2) - 1`. With RMSE(log) near
-0.1 that's about 0.5%, or 3k on a 550k flat, in every version so far including v8.
+`src/smearing_test.py` fits the frozen v8 pipeline, takes
+`smear = mean(exp(residual))` on the training rows, and scores the sealed 2025-26
+test twice, with expm1 alone and multiplied by that factor.
 
-Test: multiply predictions by the mean of `exp(residuals)` measured on training rows,
-then re-check per-year bias. If 2025 moves toward zero, part of what looked like a
-regime effect was the transform all along.
+The factor is 1.00139, a 0.14% lift, not the half percent guessed above. The
+residuals are in-sample, so their spread is much smaller than the out-of-sample
+spread that guess was based on. A proper estimate would use out-of-fold residuals.
+
+- 2025: bias +2,497 -> +1,592, MAE 28,739 -> 28,699.
+- 2026: bias -30,425 -> -31,398, MAE 45,528 -> 46,069.
+- Overall: MAE 36,972 -> 37,216, bias -13,647 -> -14,585.
+
+2025's small positive bias closes by 905, so a slice of that year was the
+transform. 2026 moves further from zero, and MAE gets worse overall, so plain
+expm1 stays as the inversion and smearing is dropped.
 
 ## Done bar
 
