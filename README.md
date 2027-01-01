@@ -283,3 +283,15 @@ the data.gov.sg
 [HDB Resale Price Index](https://data.gov.sg/datasets/d_14f63e595975691e7c24a27ae4c07c79/view)
 page and saved with header `quarter,index`. Then run
 `uv run python src/exog_index.py`.
+
+
+### Optional: Capacity sweep
+  The residual tree's two capacity settings, `num_leaves` and
+  `min_child_samples`, were moved around the frozen values of 63 and 40, and each
+  setting was scored on fold 2025 and fold 2026 on its own against controls of
+  S$28,739 and S$83,471. No setting beat the control on both folds. Halving the
+  leaves and coarsening them (80 samples per leaf) lost on both years. With 127
+  leaves 2026 improved from S$83,471 to S$82,909 while 2025 slipped from S$28,739
+  to S$28,866; with 20 samples per leaf 2025 improved to S$28,507 while 2026 slipped
+  to S$83,956. The largest move is 0.7%, and the 2026 bias barely moved, so the
+  frozen defaults stay. `src/capacity_sweep.py`.
